@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رحلة التدبّر – سورة يوسف ﷺ</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<style>
+/* ════════════════════════════════
+   TOKENS
+════════════════════════════════ */
+:root {
+  --cream:   #fdf8ee;
+  --parch:   #f5ead0;
+  --gold:    #c8922a;
+  --gold2:   #e8b84b;
+  --gold-lt: #f5d98a;
+  --ink:     #2b1d0e;
+  --teal:    #1a5c5c;
+  --teal2:   #237a7a;
+  --green:   #2a6b38;
+  --red:     #8b2020;
+  --blue:    #1a3f6f;
+  --shadow:  rgba(43,29,14,.18);
+}
+
+/* ════════════════════════════════
+   BASE
+════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  /* نمط هندسي إسلامي خفيف */
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(200,146,42,.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(26,92,92,.05) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8922a' fill-opacity='0.04'%3E%3Cpath d='M30 0l8.66 5v10L30 20l-8.66-5V5zM0 15l8.66 5v10L0 35l-8.66-5V15zM60 15l8.66 5v10L60 35l-51.34-5V15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ════════════════════════════════
+   WRAPPER
+════════════════════════════════ */
+#app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 16px 50px;
+}
+
+/* ════════════════════════════════
+   HEADER
+════════════════════════════════ */
+.header {
+  text-align: center;
+  padding: 28px 20px 22px;
+  position: relative;
+}
+.header-ornament {
+  font-size: 1.6rem;
+  color: var(--gold);
+  opacity: .5;
+  letter-spacing: 6px;
+  display: block;
+  margin-bottom: 6px;
+}
+.header-title {
+  font-family: 'Amiri', serif;
+  font-size: 2.1rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.header-title span { color: var(--gold); }
+.header-sub {
+  font-size: .78rem;
+  color: var(--teal);
+  letter-spacing: 2px;
+  margin-top: 4px;
+  opacity: .8;
+}
+.header-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  opacity: .35;
+}
+.header-divider::before, .header-divider::after {
+  content:'';flex:1;height:1px;background:var(--gold);
+}
+.header-divider span { font-size:.9rem; color:var(--gold); }
+
+/* ════════════════════════════════
+   SCORE + PROGRESS TOP BAR
+════════════════════════════════ */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 14px;
+  padding: 10px 20px;
+  margin: 16px 0;
+  box-shadow: 0 4px 16px var(--shadow);
+}
+.stage-label {
+  font-size: .82rem;
+  opacity: .7;
+}
+.stage-name-top {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--gold2);
+}
+.score-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(200,146,42,.18);
+  border: 1px solid rgba(200,146,42,.3);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--gold2);
+}
+
+/* شريط تقدم المحطات */
+.journey-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  align-items: center;
+}
+.journey-step {
+  flex: 1;
+  height: 5px;
+  background: rgba(43,29,14,.12);
+  border-radius: 3px;
+  transition: background .5s;
+  position: relative;
+}
+.journey-step.done   { background: var(--gold); }
+.journey-step.active { background: var(--gold2); }
+.journey-label {
+  font-size: .7rem;
+  color: var(--ink);
+  opacity: .45;
+  white-space: nowrap;
+}
+
+/* ════════════════════════════════
+   BÂTON DES 3 PORTES (dots)
+════════════════════════════════ */
+.doors-progress {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.door-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: .72rem;
+  color: var(--ink);
+  opacity: .45;
+  transition: opacity .3s;
+}
+.door-dot.done   { opacity: 1; }
+.door-dot .dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  transition: background .3s, border-color .3s;
+}
+.door-dot.done .dot { background: currentColor; }
+.door-dot.content-d { color: var(--teal); }
+.door-dot.value-d   { color: var(--gold); }
+.door-dot.rule-d    { color: var(--red); }
+
+/* ════════════════════════════════
+   AYAH CARD
+════════════════════════════════ */
+.ayah-wrap {
+  position: relative;
+  margin-bottom: 22px;
+  animation: slideUp .45s ease;
+}
+/* زخرفة الزوايا */
+.ayah-wrap::before, .ayah-wrap::after,
+.ayah-corner-bl, .ayah-corner-tr {
+  content: '❧';
+  position: absolute;
+  font-size: 1.4rem;
+  color: var(--gold);
+  opacity: .3;
+  line-height: 1;
+}
+.ayah-wrap::before { top: 8px;  right: 12px; }
+.ayah-wrap::after  { bottom: 8px; left: 12px; transform: rotate(180deg); }
+
+.ayah-card {
+  background: var(--parch);
+  border: 2px solid rgba(200,146,42,.35);
+  border-radius: 20px;
+  padding: 28px 32px 24px;
+  box-shadow: 0 6px 24px var(--shadow), inset 0 1px 0 rgba(255,255,255,.7);
+  position: relative;
+}
+.ayah-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ink);
+  color: var(--gold2);
+  border-radius: 20px;
+  padding: 3px 14px;
+  font-size: .72rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.ayah-text {
+  font-family: 'Amiri Quran', 'Amiri', serif;
+  font-size: 1.65rem;
+  line-height: 2.1;
+  color: var(--ink);
+  text-align: justify;
+  direction: rtl;
+}
+/* تمييز كلمات ورش */
+.w { color: var(--teal); border-bottom: 1.5px dotted var(--teal); cursor: help; }
+
+/* ════════════════════════════════
+   THREE DOOR BUTTONS
+════════════════════════════════ */
+.doors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.door-btn {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, opacity .3s;
+  overflow: hidden;
+  font-family: 'Cairo', sans-serif;
+}
+.door-btn:hover:not(:disabled) { transform: translateY(-3px); }
+.door-btn:active:not(:disabled) { transform: translateY(1px); }
+.door-btn:disabled { opacity: .45; cursor: default; }
+
+.door-inner {
+  padding: 18px 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.door-icon { font-size: 1.7rem; }
+.door-label { font-size: .88rem; font-weight: 700; }
+.door-sub   { font-size: .68rem; opacity: .7; }
+
+/* couleurs */
+.door-btn.content-btn {
+  background: linear-gradient(145deg, #1a5c5c, #237a7a);
+  color: white;
+  box-shadow: 0 6px 0 #0e3535, 0 10px 20px rgba(26,92,92,.25);
+}
+.door-btn.value-btn {
+  background: linear-gradient(145deg, #9a6a10, #c8922a);
+  color: white;
+  box-shadow: 0 6px 0 #5a3d08, 0 10px 20px rgba(200,146,42,.25);
+}
+.door-btn.rule-btn {
+  background: linear-gradient(145deg, #6b1a1a, #8b2020);
+  color: white;
+  box-shadow: 0 6px 0 #3d0e0e, 0 10px 20px rgba(139,32,32,.25);
+}
+.door-btn.content-btn:active:not(:disabled) { box-shadow: 0 2px 0 #0e3535; }
+.door-btn.value-btn:active:not(:disabled)   { box-shadow: 0 2px 0 #5a3d08; }
+.door-btn.rule-btn:active:not(:disabled)    { box-shadow: 0 2px 0 #3d0e0e; }
+
+/* insigne "✓" quand terminé */
+.door-btn .done-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: .7rem;
+}
+.door-btn:disabled .done-badge { display: flex; }
+
+/* ════════════════════════════════
+   MODAL OVERLAY
+════════════════════════════════ */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,16,6,.88);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn .25s ease;
+}
+.overlay.active { display: flex; }
+
+.modal {
+  background: var(--parch);
+  border: 2px solid rgba(200,146,42,.4);
+  border-radius: 24px;
+  padding: 32px 28px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  position: relative;
+  animation: modalIn .35s cubic-bezier(.175,.885,.32,1.275);
+}
+.modal-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 20px;
+  padding: 4px 16px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 16px;
+}
+.badge-content { background: rgba(26,92,92,.12); color: var(--teal); border: 1px solid rgba(26,92,92,.3); }
+.badge-value   { background: rgba(200,146,42,.12); color: var(--gold); border: 1px solid rgba(200,146,42,.3); }
+.badge-rule    { background: rgba(139,32,32,.10);  color: var(--red);  border: 1px solid rgba(139,32,32,.25); }
+
+.modal-q {
+  font-family: 'Amiri', serif;
+  font-size: 1.25rem;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 22px;
+  text-align: center;
+}
+.modal-opts { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  width: 100%;
+  padding: 14px 18px;
+  background: white;
+  border: 1.5px solid rgba(43,29,14,.12);
+  border-radius: 12px;
+  font-family: 'Cairo', sans-serif;
+  font-size: .97rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: right;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px var(--shadow);
+}
+.opt-btn:hover { border-color: var(--gold); background: rgba(200,146,42,.05); transform: translateX(-3px); }
+.opt-letter {
+  min-width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(43,29,14,.07);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.opt-btn.correct {
+  background: rgba(42,107,56,.1);
+  border-color: var(--green);
+}
+.opt-btn.correct .opt-letter { background: var(--green); color: white; }
+.opt-btn.wrong {
+  background: rgba(139,32,32,.08);
+  border-color: var(--red);
+}
+.opt-btn.wrong .opt-letter { background: var(--red); color: white; }
+.opt-btn:disabled { cursor: default; }
+
+/* ── بطاقة التدبر ── */
+.tadabbur-card {
+  display: none;
+  margin-top: 16px;
+  border-radius: 14px;
+  padding: 16px 18px;
+  animation: slideUp .4s ease;
+  border: 1px solid;
+}
+.tadabbur-card.show { display: block; }
+.tc-content { background: rgba(26,92,92,.08); border-color: rgba(26,92,92,.3); }
+.tc-value   { background: rgba(200,146,42,.08); border-color: rgba(200,146,42,.3); }
+.tc-rule    { background: rgba(139,32,32,.07);  border-color: rgba(139,32,32,.25); }
+.tc-label {
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.tc-content .tc-label { color: var(--teal); }
+.tc-value   .tc-label { color: var(--gold); }
+.tc-rule    .tc-label { color: var(--red); }
+.tc-text {
+  font-family: 'Amiri', serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.modal-close-btn {
+  display: none;
+  margin: 18px auto 0;
+  padding: 11px 38px;
+  background: var(--ink);
+  color: var(--gold2);
+  border: none;
+  border-radius: 25px;
+  font-family: 'Cairo', sans-serif;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+}
+.modal-close-btn.show { display: block; }
+.modal-close-btn:hover { background: var(--teal); }
+
+/* ════════════════════════════════
+   NEXT LEVEL BUTTON
+════════════════════════════════ */
+.next-level-btn {
+  display: none;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal2) 100%);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  box-shadow: 0 6px 0 #0e3535, 0 10px 20px rgba(26,92,92,.2);
+  transition: all .2s;
+  animation: pulse 1.8s infinite;
+}
+.next-level-btn.show { display: block; }
+.next-level-btn:hover { transform: translateY(-2px); }
+.next-level-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0e3535; }
+
+/* ════════════════════════════════
+   FINAL SCREEN
+════════════════════════════════ */
+#final {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  animation: slideUp .7s ease;
+}
+.final-gem { font-size: 4rem; margin-bottom: 10px; }
+.final-title {
+  font-family: 'Amiri', serif;
+  font-size: 2rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.final-ayah-box {
+  margin: 24px auto;
+  max-width: 560px;
+  background: var(--parch);
+  border: 2px solid rgba(200,146,42,.35);
+  border-radius: 18px;
+  padding: 22px 28px;
+  box-shadow: 0 4px 20px var(--shadow);
+}
+.final-ayah-text {
+  font-family: 'Amiri Quran', serif;
+  font-size: 1.45rem;
+  line-height: 2;
+  color: var(--ink);
+}
+.final-ayah-ref { font-size: .82rem; color: var(--gold); margin-top: 8px; }
+.final-score-wrap { margin: 24px 0 8px; }
+.final-score-num {
+  font-size: 4rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1;
+}
+.final-score-num span { color: var(--gold); }
+.final-stars { font-size: 2.2rem; margin: 10px 0; }
+.final-msg { font-size: 1rem; color: var(--teal); font-style: italic; margin-bottom: 28px; }
+.restart-btn {
+  padding: 14px 48px;
+  background: var(--ink);
+  color: var(--gold2);
+  border: none;
+  border-radius: 30px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 4px 16px var(--shadow);
+}
+.restart-btn:hover { background: var(--teal); transform: translateY(-2px); }
+.signature {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(200,146,42,.2);
+  font-size: .85rem;
+  color: var(--gold);
+  font-family: 'Amiri', serif;
+}
+
+/* ════════════════════════════════
+   ANIMATIONS
+════════════════════════════════ */
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; } to { opacity:1; }
+}
+@keyframes modalIn {
+  from { opacity:0; transform: scale(.9) translateY(20px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 6px 0 #0e3535, 0 10px 20px rgba(26,92,92,.2); }
+  50%      { box-shadow: 0 6px 0 #0e3535, 0 14px 28px rgba(26,92,92,.38); }
+}
+@keyframes heartBeat {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.3); }
+}
+.heart { display:inline-block; animation: heartBeat 1.2s infinite; }
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media (max-width: 500px) {
+  .ayah-text { font-size: 1.35rem; }
+  .doors-grid { gap: 8px; }
+  .door-inner { padding: 14px 6px 12px; }
+  .door-icon { font-size: 1.4rem; }
+  .door-label { font-size: .78rem; }
+  .modal { padding: 22px 16px; }
+  .modal-q { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="header-ornament">✦ ✦ ✦</span>
+    <div class="header-title">رحلة التدبّر في <span>سورة يوسف</span> ﷺ</div>
+    <div class="header-sub">برواية ورش عن نافع</div>
+    <div class="header-divider"><span>❧</span></div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div>
+      <div class="stage-label" id="stage-num">المحطة 1 من 16</div>
+      <div class="stage-name-top" id="stage-name-top">—</div>
+    </div>
+    <div class="score-badge">⭐ <span id="score">0</span> / 66</div>
+    <div class="score-badge" style="background:rgba(139,32,32,.12);border-color:rgba(139,32,32,.3);">❌ <span id="errors" style="color:#c87070">0</span></div>
+  </div>
+
+  <!-- JOURNEY PROGRESS BAR -->
+  <div class="journey-bar" id="journey-bar"></div>
+
+  <!-- GAME ZONE -->
+  <div id="game-zone">
+
+    <!-- DOORS PROGRESS DOTS -->
+    <div class="doors-progress">
+      <div class="door-dot content-d" id="dot-c">
+        <div class="dot"></div><span>المضمون</span>
+      </div>
+      <div class="door-dot value-d" id="dot-v">
+        <div class="dot"></div><span>القيمة</span>
+      </div>
+      <div class="door-dot rule-d" id="dot-r">
+        <div class="dot"></div><span>الحكم</span>
+      </div>
+    </div>
+
+    <!-- AYAH -->
+    <div class="ayah-wrap">
+      <div class="ayah-card">
+        <div class="ayah-tag" id="ayah-tag">🌙 المحطة</div>
+        <div class="ayah-text" id="ayah-text"></div>
+      </div>
+    </div>
+
+    <!-- THREE DOORS -->
+    <div class="doors-grid">
+      <button class="door-btn content-btn" id="btn-c" onclick="openQuiz('c')">
+        <div class="done-badge">✓</div>
+        <div class="door-inner">
+          <span class="door-icon">💡</span>
+          <span class="door-label">المضمون</span>
+          <span class="door-sub">ماذا تتحدث الآية؟</span>
+        </div>
+      </button>
+      <button class="door-btn value-btn" id="btn-v" onclick="openQuiz('v')">
+        <div class="done-badge">✓</div>
+        <div class="door-inner">
+          <span class="door-icon">💎</span>
+          <span class="door-label">القيمة</span>
+          <span class="door-sub">ما الدرس التربوي؟</span>
+        </div>
+      </button>
+      <button class="door-btn rule-btn" id="btn-r" onclick="openQuiz('r')">
+        <div class="done-badge">✓</div>
+        <div class="door-inner">
+          <span class="door-icon">⚖️</span>
+          <span class="door-label">الحكم</span>
+          <span class="door-sub">ما الحكم الشرعي؟</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- NEXT LEVEL -->
+    <button class="next-level-btn" id="next-btn" onclick="nextLevel()">
+      المحطة التالية ← 
+    </button>
+
+  </div><!-- /game-zone -->
+
+  <div id="final"></div>
+
+</div><!-- /app -->
+
+<!-- ════ MODAL ════ -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-type-badge" id="modal-badge"></div>
+    <div class="modal-q" id="modal-q"></div>
+    <div class="modal-opts" id="modal-opts"></div>
+    <div class="tadabbur-card" id="tadabbur-card">
+      <div class="tc-label" id="tc-label"></div>
+      <div class="tc-text" id="tc-text"></div>
+    </div>
+    <button class="modal-close-btn" id="modal-close" onclick="closeModal()">
+      حسناً، فهمت ✓
+    </button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════
+   DATA – 16 محطة × 3 أسئلة
+   كل سؤال: q (سؤال) + o (خيارات) + r (صواب) + t (تدبّر)
+════════════════════════════════════ */
+const levels = [
+  {
+    s: "الرؤيا والتبشير", icon: "🌙", num:"4",
+    a: "﴿إِذۡ قَالَ يُوسُفُ لِأَبِيهِ يَٰٓأَبَتِ إِنِّي رَأَيۡتُ أَحَدَ عَشَرَ كَوۡكَبٗا وَٱلشَّمۡسَ وَٱلۡقَمَرَ رَأَيۡتُهُمۡ لِي سَٰجِدِينَ﴾",
+    c: { q:"ما مضمون رؤيا يوسف ﷺ التي قصّها على أبيه؟",
+         o:["سجود أحد عشر كوكباً والشمس والقمر له تعظيماً","رؤية إخوته يسجدون له في البستان","رؤية أنه سيملك خزائن الأرض"],
+         r:"سجود أحد عشر كوكباً والشمس والقمر له تعظيماً",
+         t:"الرؤيا الصادقة للأنبياء بشارة إلهية ووحي حق، وهي جزء من ست وأربعين جزءاً من النبوة." },
+    v: { q:"ما القيمة المستخلصة من قص يوسف رؤياه على أبيه دون إخوته؟",
+         o:["اليقين من وعد الله وإيداع سرّ النعمة عند من يأمن حسده","الاعتزاز بالمكانة وإعلانها للجميع","عدم الثقة بأي أحد من العائلة"],
+         r:"اليقين من وعد الله وإيداع سرّ النعمة عند من يأمن حسده",
+         t:"حفظ النعمة بالكتمان سنة نبوية؛ فالنعمة المعلنة قد تستجلب الحسد قبل أوانها." },
+    r: { q:"ما حكم رؤيا الأنبياء والصالحين؟",
+         o:["وحي حق وبشارة يجب الإيمان بها","أضغاث أحلام لا اعتبار لها","مباحة التأويل لكل أحد بلا ضابط"],
+         r:"وحي حق وبشارة يجب الإيمان بها",
+         t:"قال النبي ﷺ: «الرؤيا الصالحة جزء من ستة وأربعين جزءاً من النبوة» — رواه البخاري." }
+  },
+  {
+    s: "نصيحة الأب وحذره", icon: "🤫", num:"5",
+    a: "﴿قَالَ يَٰبُنَيَّ لَا تَقۡصُصۡ رُءۡيَاكَ عَلَىٰٓ إِخۡوَتِكَ فَيَكِيدُواْ لَكَ كَيۡدًاۖ إِنَّ ٱلشَّيۡطَٰنَ لِلۡإِنسَٰنِ عَدُوّٞ مُّبِينٞ﴾",
+    c: { q:"فيمَ تمثّلت نصيحة يعقوب ﷺ لابنه يوسف؟",
+         o:["كتمان النعمة خشية كيد الحاسدين","الافتخار بالرؤيا لتقوية مكانته","الابتعاد عن إخوته كلياً"],
+         r:"كتمان النعمة خشية كيد الحاسدين",
+         t:"يعقوب ﷺ لم يكذب ولم يأمر بالكتمان دائماً، بل راعى المصلحة الوقتية؛ فالحكمة في توقيت الإفصاح." },
+    v: { q:"ما القيمة التربوية في نصيحة يعقوب ﷺ؟",
+         o:["الاستعانة على قضاء الحوائج بالكتمان والتوكل على الله","إظهار النعم تواضعاً وشكراً","المراوغة والتحيّل لصرف الشر"],
+         r:"الاستعانة على قضاء الحوائج بالكتمان والتوكل على الله",
+         t:"«استعينوا على قضاء حوائجكم بالكتمان، فإن كل ذي نعمة محسود» — حديث شريف." },
+    r: { q:"ما حكم الحذر من العين والحسد؟",
+         o:["مشروع مع التوكل الكامل على الله","غير جائز لأنه تشاؤم وسوء ظن","واجب ويقتضي عزل النفس عن الناس"],
+         r:"مشروع مع التوكل الكامل على الله",
+         t:"الحذر من الحسد سنة، والعين حق؛ والمؤمن يأخذ بالأسباب ثم يتوكل على الله." }
+  },
+  {
+    s: "المحنة وبشارة الفرج", icon: "🪨", num:"15",
+    a: "﴿فَلَمَّا ذَهَبُواْ بِهِۦ وَأَجۡمَعُوٓاْ أَن يَجۡعَلُوهُ فِي غَيَابَاتِ ٱلۡجُبِّۚ وَأَوۡحَيۡنَآ إِلَيۡهِ لَتُنَبِّئَنَّهُم بِأَمۡرِهِمۡ هَٰذَا وَهُمۡ لَا يَشۡعُرُونَ﴾",
+    c: { q:"ماذا تضمّن الوحي الإلهي ليوسف ﷺ وهو في قاع البئر؟",
+         o:["طمأنته بنجاته وأنه سيخبرهم بما فعلوا يوماً ما","تحذيره من البقاء وحيداً في الظلام","أمره بالصبر دون أي وعد بالفرج"],
+         r:"طمأنته بنجاته وأنه سيخبرهم بما فعلوا يوماً ما",
+         t:"اللطف الإلهي يصحب عباده في أحلك المحن؛ فأول ما نزل الوحي في الجب كان بشارة لا تكليفاً." },
+    v: { q:"ما القيمة الإيمانية في هذه الآية؟",
+         o:["لطف الله بعباده يكون أقوى في أشد المحن","القوة الجسدية وحدها تصنع النجاة","الصبر بمعزل عن الأمل في الفرج"],
+         r:"لطف الله بعباده يكون أقوى في أشد المحن",
+         t:"«إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا» — ليس بعدها بل معها؛ اللطف الإلهي يرافق البلاء لحظة بلحظة." },
+    r: { q:"ما حكم أذية المسلم لأخيه المسلم؟",
+         o:["محرمة وهي من كبائر الذنوب","مباحة عند الغيرة الشديدة","مكروهة فقط دون تحريم"],
+         r:"محرمة وهي من كبائر الذنوب",
+         t:"«المسلم أخو المسلم لا يظلمه ولا يسلمه» — حديث متفق عليه؛ والظلم في الدنيا ظلمات يوم القيامة." }
+  },
+  {
+    s: "الصبر الجميل", icon: "🌿", num:"18",
+    a: "﴿وَجَآءُو عَلَىٰ قَمِيصِهِۦ بِدَمٖ كَذِبٖۚ قَالَ بَلۡ سَوَّلَتۡ لَكُمۡ أَنفُسُكُمۡ أَمۡرٗاۖ فَصَبۡرٞ جَمِيلٞۖ وَٱللَّهُ ٱلۡمُسۡتَعَانُ عَلَىٰ مَا تَصِفُونَ﴾",
+    c: { q:"ما موقف يعقوب ﷺ حين تلقّى الخبر المفجع؟",
+         o:["التسليم لأمر الله والصبر الجميل دون يأس","الانهيار والبكاء الدائم أمام الناس","مطاردة الإخوة للانتقام منهم"],
+         r:"التسليم لأمر الله والصبر الجميل دون يأس",
+         t:"يعقوب ﷺ لم ينفِ الألم لكنه أعلى الأمر فوق الألم؛ «الله المستعان» إقرار بالعجز وثقة بالقدرة الإلهية." },
+    v: { q:"ما المقصود بـ«الصبر الجميل»؟",
+         o:["صبر خالص لله بلا شكوى للخلق، مع الإيمان بالفرج","صبر مصحوب بالشكوى للناس طلباً للعطف","الصمت التام وكبت المشاعر"],
+         r:"صبر خالص لله بلا شكوى للخلق، مع الإيمان بالفرج",
+         t:"الصبر الجميل هو الذي لا شكوى فيه للمخلوق؛ الشكوى لله وحده لا تنافي الصبر، بل هي صميمه." },
+    r: { q:"ما حكم الاستعانة بالله في المصائب؟",
+         o:["واجبة وهي أصل التوحيد","مستحبة فقط في وقت الفراغ","كافية دون الأخذ بالأسباب"],
+         r:"واجبة وهي أصل التوحيد",
+         t:"«وَٱللَّهُ ٱلۡمُسۡتَعَانُ» — الاستعانة بالله ليست مجرد دعاء بل موقف عقدي: أنا ضعيف وهو القادر وحده." }
+  },
+  {
+    s: "إكرام العزيز للغلام", icon: "🏡", num:"21",
+    a: "﴿وَقَالَ ٱلَّذِي ٱشۡتَرَىٰهُ مِن مِّصۡرَ لِٱمۡرَأَتِهِۦٓ أَكۡرِمِي مَثۡوَىٰهُ عَسَىٰٓ أَن يَنفَعَنَآ أَوۡ نَتَّخِذَهُۥ وَلَدٗاۚ وَكَذَٰلِكَ مَكَّنَّا لِيُوسُفَ فِي ٱلۡأَرۡضِ وَلِنُعَلِّمَهُۥ مِن تَأۡوِيلِ ٱلۡأَحَادِيثِ﴾",
+    c: { q:"بمَ أوصى العزيز زوجته حين أحضر يوسف ﷺ إلى بيته؟",
+         o:["أمرها بإكرام مثواه والاعتناء به لعله ينفعهم","أمرها بعزله وحراسته خشية الهرب","أمرها بإشراكه في أعمال البيت الشاقة فوراً"],
+         r:"أمرها بإكرام مثواه والاعتناء به لعله ينفعهم",
+         t:"﴿وَكَذَٰلِكَ مَكَّنَّا لِيُوسُفَ﴾ — الله يُهيِّئ لعبده المؤمن القلوبَ والبيوت؛ إكرام العزيز كان بداية التمكين لا نهايته." },
+    v: { q:"ما القيمة التربوية في إكرام العزيز ليوسف ﷺ رغم أنه عبد مجهول الأصل؟",
+         o:["الإنسان يُقدَّر بسلوكه ونوره لا بنسبه أو وضعه الاجتماعي","الإكرام يكون فقط لأهل الثروة والسلطة","الرحمة بالمملوك واجبة لكنها لا تبلغ درجة التكريم"],
+         r:"الإنسان يُقدَّر بسلوكه ونوره لا بنسبه أو وضعه الاجتماعي",
+         t:"نور يوسف ﷺ أضاء له بيت العزيز قبل أن يُعرف نسبه — شخصية المؤمن أبلغ من بطاقة تعريفه." },
+    r: { q:"ما حكم الإحسان إلى من هو في رعايتك من عمال أو خادمين؟",
+         o:["واجب شرعاً وهو من أحكام الإسلام في العمل والتوظيف","مستحب فقط لمن يُحسن في عمله","مباح لكن المعاملة بالمثل أعدل"],
+         r:"واجب شرعاً وهو من أحكام الإسلام في العمل والتوظيف",
+         t:"«أعطوا الأجير أجره قبل أن يجف عرقه» — الإسلام أسّس لحقوق العامل قرونًا قبل قوانين العمل الحديثة." }
+  },
+  {
+    s: "العفة والاعتصام", icon: "🛡️", num:"23",
+    a: "﴿وَرَٰوَدَتۡهُ ٱلَّتِي هُوَ فِي بَيۡتِهَا عَن نَّفۡسِهِۦ وَغَلَّقَتِ ٱلۡأَبۡوَٰبَ وَقَالَتۡ هِيتَ لَكَۚ قَالَ مَعَاذَ ٱللَّهِۖ إِنَّهُۥ رَبِّيٓ أَحۡسَنَ مَثۡوَايَ﴾",
+    c: { q:"ماذا كان ردّ يوسف ﷺ حين راودته امرأة العزيز؟",
+         o:["الاعتصام بالله وقول: معاذ الله، ذاكراً نعمة سيده","الهروب الصامت دون أي كلام","طلب إذن منها للخروج بلطف"],
+         r:"الاعتصام بالله وقول: معاذ الله، ذاكراً نعمة سيده",
+         t:"يوسف ﷺ ربط رفضه بالإحسان؛ «إنه ربي أحسن مثواي» — العرفان بالجميل دافع أخلاقي لا يقل عن الخوف من الله." },
+    v: { q:"ما القيمة الأخلاقية في موقف يوسف ﷺ؟",
+         o:["الوفاء وعفة النفس والحياء من الله، لا الخوف من العقوبة فقط","الذكاء في المراوغة والتهرب","إيثار المصلحة الشخصية على العاطفة"],
+         r:"الوفاء وعفة النفس والحياء من الله، لا الخوف من العقوبة فقط",
+         t:"أعلى مراتب العفة أن تترك الحرام حياءً من الله لا خوفاً من الناس — هذا مقام يوسف ﷺ." },
+    r: { q:"ما حكم الاستجابة للفواحش؟",
+         o:["محرمة قطعاً وهي من الكبائر","جائزة عند الضغط والإكراه الشديد","مكروهة لكن لا إثم فيها عند الضرورة"],
+         r:"محرمة قطعاً وهي من الكبائر",
+         t:"الإكراه يرفع الإثم في بعض الأحوال، لكن الفاحشة طوعاً كبيرة لا تُبرَّر بضغط ولا بإغراء." }
+  },
+  {
+    s: "البراءة بالقرائن", icon: "🔍", num:"26-27",
+    a: "﴿وَشَهِدَ شَاهِدٞ مِّنۡ أَهۡلِهَآ إِن كَانَ قَمِيصُهُۥ قُدَّ مِن قُبُلٖ فَصَدَقَتۡ وَهُوَ مِنَ ٱلۡكَٰذِبِينَ۝ وَإِن كَانَ قَمِيصُهُۥ قُدَّ مِن دُبُرٖ فَكَذَبَتۡ وَهُوَ مِنَ ٱلصَّٰدِقِينَ﴾",
+    c: { q:"كيف ظهرت براءة يوسف ﷺ أمام العزيز؟",
+         o:["بقرينة مكان تمزق القميص: من الخلف تعني هرباً","باعتراف مباشر من امرأة العزيز أمام الجميع","بشهادة جيران شهدوا الحادثة"],
+         r:"بقرينة مكان تمزق القميص: من الخلف تعني هرباً",
+         t:"القرآن يُعلّمنا أن الدليل المادي ركيزة في إثبات الحق؛ العدل يحتاج برهاناً لا مجرد دعوى." },
+    v: { q:"ما القيمة المستفادة في فصل القضاء؟",
+         o:["إحقاق الحق بالدليل والبرهان، لا بمكانة المتهم","تصديق الأقوى منصباً على الأضعف","اتهام البريء لإسكات الضجة"],
+         r:"إحقاق الحق بالدليل والبرهان، لا بمكانة المتهم",
+         t:"القرآن رسّخ «افتراض البراءة» وحرّم الحكم بالقرائب أو الجاه — هذا أصل العدل الرباني." },
+    r: { q:"ما حكم الشهادة بالحق حين يُطلب منك؟",
+         o:["واجبة شرعاً ولا يجوز كتمانها","مستحبة لكن يجوز التغاضي حفاظاً على الجار","جائزة للشاهد أن يكذب لدرء الفتنة"],
+         r:"واجبة شرعاً ولا يجوز كتمانها",
+         t:"«وَلَا تَكۡتُمُواْ ٱلشَّهَٰدَةَۚ وَمَن يَكۡتُمۡهَا فَإِنَّهُۥٓ ءَاثِمٞ قَلۡبُهُۥ» — البقرة 283." }
+  },
+  {
+    s: "حديث النسوة وقطع الأيدي", icon: "🍊", num:"31",
+    a: "﴿فَلَمَّا رَأَيۡنَهُۥٓ أَكۡبَرۡنَهُۥ وَقَطَّعۡنَ أَيۡدِيَهُنَّ وَقُلۡنَ حَٰشَ لِلَّهِ مَا هَٰذَا بَشَرًا إِنۡ هَٰذَآ إِلَّآ مَلَكٞ كَرِيمٞ﴾",
+    c: { q:"ما الذي حدث حين رأت النسوة يوسف ﷺ أول مرة؟",
+         o:["بُهتن بجماله فقطّعن أيديهن دون أن يشعرن من شدة الدهشة","هربن خوفاً من حضوره بينهن","أعلنّ براءة امرأة العزيز فور رؤيته"],
+         r:"بُهتن بجماله فقطّعن أيديهن دون أن يشعرن من شدة الدهشة",
+         t:"﴿حَٰشَ لِلَّهِ مَا هَٰذَا بَشَرًا﴾ — يوسف ﷺ كان من أجمل خلق الله؛ وقيل أعطي شطر الحسن." },
+    v: { q:"ما القيمة التي يُعلِّمنا إياها موقف يوسف ﷺ الصامد رغم إغراء النسوة جميعهن؟",
+         o:["الثبات على الحق والعفة لا يتزعزعان بالإغراء الجماعي","القوة تُقاس بالاستجابة لما تدعو إليه الأغلبية","الصمت التام هو الموقف الأسلم في مواقف الفتنة"],
+         r:"الثبات على الحق والعفة لا يتزعزعان بالإغراء الجماعي",
+         t:"حين يكون المجتمع كله يدفعك نحو الانحراف ويصمد الواحد — ذلك هو الإيمان الحقيقي." },
+    r: { q:"ما الحكم المستفاد من لجوء يوسف ﷺ إلى الله حين اشتد الإغراء وقال: «رَبِّ ٱلسِّجۡنُ أَحَبُّ إِلَيَّ»؟",
+         o:["يجوز للمؤمن أن يطلب البعد عن مواطن الفتنة ولو بالحبس","لا يجوز للمؤمن أن يطلب الضيق على نفسه","الدعاء في مواطن الفتنة بدعة لا أصل لها"],
+         r:"يجوز للمؤمن أن يطلب البعد عن مواطن الفتنة ولو بالحبس",
+         t:"«لا تسألوا الله البلاء، واسألوه العافية» — لكن إذا كان البلاء أحفظ للدين فطلبه عبادة كما فعل يوسف ﷺ." }
+  },
+  {
+    s: "الدعوة في قاع السجن", icon: "⛓️", num:"39",
+    a: "﴿يَٰصَٰحِبَيِ ٱلسِّجۡنِ ءَأَرۡبَابٞ مُّتَفَرِّقُونَ خَيۡرٌ أَمِ ٱللَّهُ ٱلۡوَٰحِدُ ٱلۡقَهَّارُ﴾",
+    c: { q:"إلى ماذا دعا يوسف ﷺ صاحبيه في السجن؟",
+         o:["إلى توحيد الله وترك الشرك بأسلوب عقلي مقنع","إلى كيفية التخطيط للخروج من السجن","إلى تحسين سلوكهم مع الحراس"],
+         r:"إلى توحيد الله وترك الشرك بأسلوب عقلي مقنع",
+         t:"يوسف ﷺ لم ينتظر الحرية ليدعو، بل جعل السجن منبراً — الداعية لا يعتذر بالظروف." },
+    v: { q:"ما القيمة الدعوية في أسلوب يوسف ﷺ؟",
+         o:["استخدام المنطق والمقارنة العقلية في الإقناع","الإجبار والضغط لقبول الحق","انتظار اللحظة المناسبة وتأجيل الدعوة"],
+         r:"استخدام المنطق والمقارنة العقلية في الإقناع",
+         t:"«أأرباب متفرقون خير أم الله الواحد القهار؟» — سؤال بلاغي يجعل السامع يُجيب بنفسه؛ هذا إقناع لا إكراه." },
+    r: { q:"ما حكم الدعوة إلى التوحيد؟",
+         o:["هي أوجب الواجبات وأساس الدين في كل زمان ومكان","مستحبة فقط لطلاب العلم والعلماء","تقتصر على المساجد والمدارس"],
+         r:"هي أوجب الواجبات وأساس الدين في كل زمان ومكان",
+         t:"التوحيد أول ما دعا إليه كل نبي؛ لأنه الأساس الذي لا يقوم عمل صالح بدونه." }
+  },
+  {
+    s: "رؤيا الملك والتخطيط", icon: "🌾", num:"43",
+    a: "﴿وَقَالَ ٱلۡمَلِكُ إِنِّيٓ أَرَىٰ سَبۡعَ بَقَرَٰتٖ سِمَانٖ يَأۡكُلُهُنَّ سَبۡعٌ عِجَافٞ وَسَبۡعَ سُنۢبُلَٰتٍ خُضۡرٖ وَأُخَرَ يَابِسَٰتٖ﴾",
+    c: { q:"ما مضمون رؤيا الملك التي فسّرها يوسف ﷺ؟",
+         o:["سبع سنوات رخاء تتبعها سبع سنوات جدب وقحط","رؤية حيوانات تتصارع في ميدان الحرب","سبعة كواكب تُشير إلى ملوك سيغزون مصر"],
+         r:"سبع سنوات رخاء تتبعها سبع سنوات جدب وقحط",
+         t:"يوسف ﷺ لم يكتفِ بالتفسير؛ أضاف حلاً عملياً — العالم الرباني يُقرن العلم بالحل." },
+    v: { q:"ما القيمة المستفادة من تفسير يوسف ورؤيته الاستراتيجية؟",
+         o:["التخطيط المسبق لمواجهة الأزمات هو من صميم التوكل","الانتظار والتسليم فقط دون تدبير","الاعتماد على الكنوز المخزّنة دون زراعة جديدة"],
+         r:"التخطيط المسبق لمواجهة الأزمات هو من صميم التوكل",
+         t:"التوكل لا يعني إهمال التخطيط؛ قال ﷺ: «اعقلها وتوكّل» — الأخذ بالأسباب أمر إلهي لا يناقض التوكل." },
+    r: { q:"ما حكم استشارة أهل الاختصاص والعلم؟",
+         o:["الشورى واجبة عند الحاجة وهي من سمات المؤمنين","غير ضرورية لمن يثق بتجربته الشخصية","مباحة لكن القرار المنفرد أفضل وأسرع"],
+         r:"الشورى واجبة عند الحاجة وهي من سمات المؤمنين",
+         t:"«وَأَمۡرُهُمۡ شُورَىٰ بَيۡنَهُمۡ» — الشورى صفة المجتمع المؤمن، والاستبداد خلاف السنة النبوية." }
+  },
+  {
+    s: "عزة النفس والتبرئة", icon: "👑", num:"50",
+    a: "﴿قَالَ ٱرۡجِعۡ إِلَىٰ رَبِّكَ فَسۡـَٔلۡهُ مَا بَالُ ٱلنِّسۡوَةِ ٱلَّٰتِي قَطَّعۡنَ أَيۡدِيَهُنَّۖ إِنَّ رَبِّي بِكَيۡدِهِنَّ عَلِيمٞ﴾",
+    c: { q:"لماذا رفض يوسف ﷺ الخروج من السجن فوراً حين جاءه رسول الملك؟",
+         o:["ليُثبت براءته وعفته للملأ قبل الخروج","لأنه اعتاد على حياة السجن ولم يُرِد تغييرها","لأنه لم يكن مستعداً لمقابلة الملك"],
+         r:"ليُثبت براءته وعفته للملأ قبل الخروج",
+         t:"يوسف ﷺ علّم الدنيا أن الخروج من المظلمة بشرف أثمن من الخروج منها بأي ثمن." },
+    v: { q:"ما القيمة الأخلاقية في إصرار يوسف على التبرئة؟",
+         o:["عزة النفس والحرص على السمعة أمانة وليسا كبراً","التعالي وإظهار القوة أمام السلطة","التنازل عن الحق قبولاً بالواقع"],
+         r:"عزة النفس والحرص على السمعة أمانة وليسا كبراً",
+         t:"السمعة أمانة يحفظها المؤمن لأنها جزء من دعوته؛ الداعية المتهم لا يُصغى إليه." },
+    r: { q:"ما حكم المطالبة بالحق وردّ الظلم؟",
+         o:["حق مشروع وواجب، والتنازل عنه قد يكون إضراراً بالحق","تنازل عنه يُفضّل دائماً حفاظاً على السلامة","محرم لأن فيه تعلقاً بالدنيا"],
+         r:"حق مشروع وواجب، والتنازل عنه قد يكون إضراراً بالحق",
+         t:"المظلوم مأذون له في الإنصاف ولا يُلام على المطالبة — قال تعالى: «لَّا يُحِبُّ ٱللَّهُ ٱلۡجَهۡرَ بِٱلسُّوٓءِ مِنَ ٱلۡقَوۡلِ إِلَّا مَن ظُلِمَ»." }
+  },
+  {
+    s: "حصحص الحق", icon: "💡", num:"51",
+    a: "﴿قَالَتِ ٱمۡرَأَتُ ٱلۡعَزِيزِ ٱلۡـَٰٔنَ حَصۡحَصَ ٱلۡحَقُّ أَنَا۠ رَٰوَدتُّهُۥ عَن نَّفۡسِهِۦ وَإِنَّهُۥ لَمِنَ ٱلصَّٰدِقِينَ﴾",
+    c: { q:"ما الذي أقرّت به امرأة العزيز أخيراً أمام الملك والنسوة؟",
+         o:["اعترفت بأنها هي من راودت يوسف وأنه صادق بريء","ادّعت أن يوسف هو من بدأ ولم تتراجع عن موقفها","طلبت العفو دون الاعتراف الصريح بالخطأ"],
+         r:"اعترفت بأنها هي من راودت يوسف وأنه صادق بريء",
+         t:"«حصحص الحق» أي استقرّ وظهر بعد طول إخفاء — الحق لا يُدفن إلى الأبد، ولو تأخر ظهوره." },
+    v: { q:"ما القيمة في اعتراف امرأة العزيز بالحق رغم ما فيه من إدانة لها؟",
+         o:["شجاعة الاعتراف بالحق ولو على حساب النفس أمانة عليا","الاعتراف ضعف وكان عليها الصمت للمحافظة على مكانتها","الحقيقة لا تُقال إلا حين تصبّ في مصلحة قائلها"],
+         r:"شجاعة الاعتراف بالحق ولو على حساب النفس أمانة عليا",
+         t:"الاعتراف بالحق حين يكون مُكلِفاً هو الاعتراف الحقيقي — أما الاعتراف بما لا يُكلِّف فسهل لا قيمة له." },
+    r: { q:"ما الحكم الشرعي في شهادة الإنسان على نفسه بما يضرّه؟",
+         o:["مقبولة ومعتبرة وهي من أقوى الأدلة في الإثبات","مردودة لأن الإنسان لا يشهد على نفسه","موقوفة على تأكيد شاهد آخر"],
+         r:"مقبولة ومعتبرة وهي من أقوى الأدلة في الإثبات",
+         t:"الإقرار سيد الأدلة في الفقه الإسلامي؛ ولهذا بني على الإقرار كثير من الأحكام القضائية." }
+  },
+  {
+    s: "الأمانة والكفاءة", icon: "🗝️", num:"55",
+    a: "﴿قَالَ ٱجۡعَلۡنِي عَلَىٰ خَزَآئِنِ ٱلۡأَرۡضِۖ إِنِّي حَفِيظٌ عَلِيمٞ﴾",
+    c: { q:"بماذا وصف يوسف ﷺ نفسه حين طلب الولاية؟",
+         o:["بالحفظ (الأمانة) والعلم (الكفاءة)","بالقوة الجسدية والنسب الشريف","بالثروة والقدرة على الإنفاق"],
+         r:"بالحفظ (الأمانة) والعلم (الكفاءة)",
+         t:"«إِنَّ خَيۡرَ مَنِ ٱسۡتَـَٔجَرۡتَ ٱلۡقَوِيُّ ٱلۡأَمِينُ» — القوة والأمانة ركيزتا الاستحقاق في الإسلام." },
+    v: { q:"ما القيمة في تولّي المناصب عند الكفاءة؟",
+         o:["الأمانة والخبرة أساس التكليف لا الجاه والقرابة","الرغبة في الشهرة والسلطة مبرر كافٍ","التواضع يقتضي رفض المناصب دائماً"],
+         r:"الأمانة والخبرة أساس التكليف لا الجاه والقرابة",
+         t:"التنحّي عن المنصب حين يكون في الباقين ضعف أو خيانة ليس تواضعاً بل تخلٍّ عن الأمانة." },
+    r: { q:"ما حكم طلب المنصب لمن يصلح له ولا يوجد أكفأ منه؟",
+         o:["جائز بل قد يكون واجباً إن كان النفع العام متوقفاً عليه","محرم في كل الأحوال لما فيه من حب الجاه","مكروه ويُستحب الانتظار حتى يُعرض عليه"],
+         r:"جائز بل قد يكون واجباً إن كان النفع العام متوقفاً عليه",
+         t:"يوسف ﷺ سبق الإسلام بقرون في مبدأ: «ضعوا الأمور في أهلها» — الكفاءة حق للأمة لا امتياز للفرد." }
+  },
+  {
+    s: "لقاء الإخوة والإكرام", icon: "🕊️", num:"58",
+    a: "﴿وَجَآءَ إِخۡوَةُ يُوسُفَ فَدَخَلُواْ عَلَيۡهِ فَعَرَفَهُمۡ وَهُمۡ لَهُۥ مُنكِرُونَ﴾",
+    c: { q:"ماذا فعل يوسف ﷺ عند رؤية إخوته بعد سنوات من الفراق والمحن؟",
+         o:["عرفهم وأكرم ضيافتهم دون أن يكشف هويته","طردهم انتقاماً لما فعلوه من قبل","أخبرهم بهويته فوراً ليرى ردة فعلهم"],
+         r:"عرفهم وأكرم ضيافتهم دون أن يكشف هويته",
+         t:"الإحسان لمن أساء إليك في سرّ — قبل أن يعتذروا أو يعرفوا — هذه هي ذروة الأخلاق." },
+    v: { q:"ما القيمة المستفادة من موقف يوسف ﷺ؟",
+         o:["الإحسان إلى من أساء إليك مقام عال من مقامات الإيمان","التعالي بالمنصب والتفاخر على الضعفاء","تأجيل الإكرام حتى يقدموا الاعتذار"],
+         r:"الإحسان إلى من أساء إليك مقام عال من مقامات الإيمان",
+         t:"الإحسان قبل الاعتذار أصعب وأعلى درجة من الإحسان بعده؛ يوسف ﷺ أكرمهم قبل أن يعترفوا." },
+    r: { q:"ما حكم إكرام الضيف في الإسلام؟",
+         o:["من علامات الإيمان وهو واجب في حدوده الدنيا","مستحب فقط لأهل الثروة","مباح حسب الحالة المزاجية"],
+         r:"من علامات الإيمان وهو واجب في حدوده الدنيا",
+         t:"«من كان يؤمن بالله واليوم الآخر فليكرم ضيفه» — حديث متفق عليه؛ الضيافة عبادة لا عادة." }
+  },
+  {
+    s: "لا تدخلوا من باب واحد", icon: "🚪", num:"67",
+    a: "﴿وَقَالَ يَٰبَنِيَّ لَا تَدۡخُلُواْ مِنۢ بَابٖ وَٰحِدٖ وَٱدۡخُلُواْ مِنۡ أَبۡوَٰبٖ مُّتَفَرِّقَةٖۖ وَمَآ أُغۡنِي عَنكُم مِّنَ ٱللَّهِ مِن شَيۡءٍۖ إِنِ ٱلۡحُكۡمُ إِلَّا لِلَّهِۖ عَلَيۡهِ تَوَكَّلۡتُ﴾",
+    c: { q:"بمَ أوصى يعقوب ﷺ أبناءه حين أرسلهم في المرة الثانية إلى مصر؟",
+         o:["بالدخول من أبواب متفرقة حتى لا تصيبهم العين","بالتنكر وتغيير هيئتهم كي لا يُعرفوا","بإخفاء أخيهم بنيامين عن الجميع"],
+         r:"بالدخول من أبواب متفرقة حتى لا تصيبهم العين",
+         t:"يعقوب ﷺ أخذ بالأسباب كاملةً ثم أعلن التوكل — «وما أغني عنكم من الله من شيء» أي: الأسباب وسائل والله هو المسبِّب." },
+    v: { q:"ما القيمة التربوية في وصية يعقوب ﷺ؟",
+         o:["الأخذ بالأسباب الحكيمة والتوكل على الله معاً لا تناقض بينهما","الاعتماد على الحيطة وحدها بمعزل عن التوكل","ترك الأسباب والاكتفاء بالتوكل تسليماً لله"],
+         r:"الأخذ بالأسباب الحكيمة والتوكل على الله معاً لا تناقض بينهما",
+         t:"التوكل الحق هو: بذل السبب كاملاً ثم إيداع النتيجة عند الله — أما التواكل فهو ترك السبب باسم التوكل." },
+    r: { q:"ما حكم الحذر من العين والأخذ بأسباب الوقاية منها؟",
+         o:["مشروع وسنة نبوية والعين حق ثابت بالقرآن والحديث","غير مشروع لأنه يُضعف التوكل","خاص بالأنبياء ولا يُشرع لغيرهم"],
+         r:"مشروع وسنة نبوية والعين حق ثابت بالقرآن والحديث",
+         t:"«العين حق» — حديث متفق عليه؛ والتحصن منها بالأدعية والأسباب عبادة لا وهم." }
+  },
+  {
+    s: "التدبير الحكيم", icon: "🏺", num:"70",
+    a: "﴿فَلَمَّا جَهَّزَهُم بِجَهَازِهِمۡ جَعَلَ ٱلسِّقَايَةَ فِي رَحۡلِ أَخِيهِ ثُمَّ أَذَّنَ مُؤَذِّنٌ أَيَّتُهَا ٱلۡعِيرُ إِنَّكُمۡ لَسَٰرِقُونَ﴾",
+    c: { q:"ما الغرض الحقيقي من وضع السقاية في رحل أخيه بنيامين؟",
+         o:["تدبير مشروع ليتمكن من إبقاء أخيه عنده","اتهام إخوته بالسرقة ظلماً وانتقاماً","اختبار أمانة الإخوة قبل الكشف عن هويته"],
+         r:"تدبير مشروع ليتمكن من إبقاء أخيه عنده",
+         t:"يوسف ﷺ استخدم قانون بلده — «قَالُوٓاْ جَزَٰٓؤُهُۥ مَن وُجِدَ فِي رَحۡلِهِۦ فَهُوَ جَزَٰٓؤُهُۥ» — فتحيّل بالحق لا بالباطل." },
+    v: { q:"ما القيمة المستفادة من أسلوب يوسف ﷺ في التدبير؟",
+         o:["توظيف الحكمة والذكاء للوصول إلى الحق بوسائل مشروعة","المراوغة والكذب لتحقيق المصلحة الشخصية","الانتظار السلبي حتى تتحقق الأمور بنفسها"],
+         r:"توظيف الحكمة والذكاء للوصول إلى الحق بوسائل مشروعة",
+         t:"«الحيلة بالحق» جائزة ومدح الله بها يوسف؛ الغاية الشريفة تبرر الوسيلة الشريفة." },
+    r: { q:"ما حكم التدبير بالحكمة والوسائل المشروعة لتحقيق غاية صحيحة؟",
+         o:["جائز ما لم يترتب عليه ظلم لأحد","محرم لأنه نوع من الخداع","مباح في الدنيا وممنوع في الشؤون الدينية"],
+         r:"جائز ما لم يترتب عليه ظلم لأحد",
+         t:"الفقه الإسلامي يُجيز «الحيلة» بشرطين: غاية مشروعة + وسيلة لا تظلم أحداً." }
+  },
+  {
+    s: "التهمة الباطلة وكظم الغيظ", icon: "🫀", num:"77",
+    a: "﴿قَالُوٓاْ إِن يَسۡرِقۡ فَقَدۡ سَرَقَ أَخٞ لَّهُۥ مِن قَبۡلُۚ فَأَسَرَّهَا يُوسُفُ فِي نَفۡسِهِۦ وَلَمۡ يُبۡدِهَا لَهُمۡ وَقَالَ أَنتُمۡ شَرّٞ مَّكَانٗاۖ وَٱللَّهُ أَعۡلَمُ بِمَا تَصِفُونَ﴾",
+    c: { q:"ماذا قال الإخوة حين اتُّهموا بالسرقة، وما كان ردّ فعل يوسف ﷺ الداخلي؟",
+         o:["اتهموا يوسف بأنه سرق من قبل، فأسرّ يوسف ألمه ولم يُبدِه لهم","اعترفوا بالسرقة وطلبوا العفو فوراً","قال يوسف ما في نفسه أمام الجميع رداً على الاتهام"],
+         r:"اتهموا يوسف بأنه سرق من قبل، فأسرّ يوسف ألمه ولم يُبدِه لهم",
+         t:"﴿فَأَسَرَّهَا يُوسُفُ فِي نَفۡسِهِۦ﴾ — قال المفسرون: أسرّ الحزن والغيظ عند سماع التهمة الباطلة، وهذا هو كظم الغيظ الحقيقي." },
+    v: { q:"ما القيمة التربوية في كظم يوسف ﷺ لغيظه أمام اتهام باطل؟",
+         o:["كظم الغيظ مقام رفيع: تملّك النفس عند الاستفزاز أعلى من الانتقام","إخفاء المشاعر دائماً حتى لا يُستغل الإنسان","الرد الفوري على كل اتهام واجب للدفاع عن النفس"],
+         r:"كظم الغيظ مقام رفيع: تملّك النفس عند الاستفزاز أعلى من الانتقام",
+         t:"قال ﷺ: «ليس الشديد بالصُّرَعة، إنما الشديد الذي يملك نفسه عند الغضب» — يوسف ﷺ جسّد هذا المعنى كاملاً." },
+    r: { q:"ما حكم كظم الغيظ والعفو في الإسلام؟",
+         o:["مندوب إليه وصاحبه من أهل الجنة بنص القرآن","واجب في كل الأحوال ولا يجوز الرد أبداً","مباح لكن الانتقام أولى لصون الكرامة"],
+         r:"مندوب إليه وصاحبه من أهل الجنة بنص القرآن",
+         t:"﴿وَٱلۡكَٰظِمِينَ ٱلۡغَيۡظَ وَٱلۡعَافِينَ عَنِ ٱلنَّاسِۗ وَٱللَّهُ يُحِبُّ ٱلۡمُحۡسِنِينَ﴾ — آل عمران 134." }
+  },
+  {
+    s: "رفض الأخ الرجوع دون يوسف", icon: "🧍", num:"80",
+    a: "﴿فَلَنۡ أَبۡرَحَ ٱلۡأَرۡضَ حَتَّىٰ يَأۡذَنَ لِيٓ أَبِيٓ أَوۡ يَحۡكُمَ ٱللَّهُ لِيۖ وَهُوَ خَيۡرُ ٱلۡحَٰكِمِينَ﴾",
+    c: { q:"ما موقف الأخ الأكبر حين يئسوا من استرداد بنيامين؟",
+         o:["رفض العودة إلى أبيه وأقام في مصر وفاءً للموثق الذي أعطاه","عاد مع إخوته واعتذر لأبيه عن تقصيره","بقي مترددا بين العودة والبقاء"],
+         r:"رفض العودة إلى أبيه وأقام في مصر وفاءً للموثق الذي أعطاه",
+         t:"«لن أبرح الأرض» — الوفاء بالعهد يستحق التضحية بالراحة والرجوع؛ العهد أمانة لا تُرهن بالمصلحة." },
+    v: { q:"ما القيمة في موقف الأخ الأكبر؟",
+         o:["الوفاء بالعهد ولو كان مكلِفاً، والتسليم لحكم الله في ما لا يُملك","الحرص على مصلحة النفس قبل الوفاء بالوعد","الخضوع للضغط الجماعي والرجوع مع الإخوة"],
+         r:"الوفاء بالعهد ولو كان مكلِفاً، والتسليم لحكم الله في ما لا يُملك",
+         t:"«أو يحكم الله لي» — حين تسقط الأسباب يبقى التسليم لله؛ هذا إيمان لا يأس." },
+    r: { q:"ما حكم الوفاء بالعهود والمواثيق في الإسلام؟",
+         o:["واجب شرعاً ونقضه من علامات النفاق","مستحب ويجوز التراجع عنه عند المشقة","موقوف على قدرة الإنسان وإمكاناته"],
+         r:"واجب شرعاً ونقضه من علامات النفاق",
+         t:"«آية المنافق ثلاث... وإذا عاهد غدر» — حفظ العهد ركيزة الشخصية المسلمة ودعامة الثقة في المجتمع." }
+  },
+  {
+    s: "تحسّسوا من يوسف وأخيه", icon: "🌤️", num:"87",
+    a: "﴿يَٰبَنِيَّ ٱذۡهَبُواْ فَتَحَسَّسُواْ مِن يُوسُفَ وَأَخِيهِ وَلَا تَاْيۡـَٔسُواْ مِن رَّوۡحِ ٱللَّهِۖ إِنَّهُۥ لَا يَاْيۡـَٔسُ مِن رَّوۡحِ ٱللَّهِ إِلَّا ٱلۡقَوۡمُ ٱلۡكَٰفِرُونَ﴾",
+    c: { q:"بمَ أوصى يعقوب ﷺ أبناءه حين أرسلهم في آخر رحلة؟",
+         o:["بالتحسس عن يوسف وأخيه وعدم اليأس من روح الله","بالعودة بأي ثمن ولو دون أخيهم","بطلب العون من ملك مصر مباشرة"],
+         r:"بالتحسس عن يوسف وأخيه وعدم اليأس من روح الله",
+         t:"يعقوب ﷺ فقد بصره من الحزن لكنه لم يفقد يقينه — «لا تيأسوا من روح الله» وصية لكل محزون في كل زمان." },
+    v: { q:"ما القيمة الإيمانية العظيمة في قول يعقوب ﷺ: «لا تيأسوا من روح الله»؟",
+         o:["الأمل في رحمة الله أصل الإيمان ولا يُفارق المؤمن ولو في أشد المحن","الأمل وهم يُسكّن الألم مؤقتاً لكن لا أثر له في الواقع","اليأس أحياناً حكمة والأمل حين تسوء الأحوال سذاجة"],
+         r:"الأمل في رحمة الله أصل الإيمان ولا يُفارق المؤمن ولو في أشد المحن",
+         t:"«لا ييأس من روح الله إلا القوم الكافرون» — اليأس من رحمة الله كفر، والأمل فيها إيمان — ليس تفاؤلاً بل عقيدة." },
+    r: { q:"ما حكم اليأس من رحمة الله في الإسلام؟",
+         o:["محرم وهو من الكبائر لأنه تكذيب بصفة الرحمانية","مكروه لكنه ليس حراماً إذا كانت الأسباب مسدودة","جائز لمن لم يجد طريقاً للفرج"],
+         r:"محرم وهو من الكبائر لأنه تكذيب بصفة الرحمانية",
+         t:"قال تعالى: «لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًا» — الزمر 53." }
+  },
+  {
+    s: "الاعتراف بالخطأ", icon: "💧", num:"91",
+    a: "﴿قَالُواْ تَٱللَّهِ لَقَدۡ ءَاثَرَكَ ٱللَّهُ عَلَيۡنَا وَإِن كُنَّا لَخَٰطِـِٔينَ﴾",
+    c: { q:"ماذا أقرّ إخوة يوسف حين كُشفت هويته؟",
+         o:["بتفضيل الله ليوسف عليهم وبخطئهم في حقه","بأنهم كانوا محقين وكان يوسف مخطئاً","بأن ما جرى كان مجرد قدر لا ذنب لأحد فيه"],
+         r:"بتفضيل الله ليوسف عليهم وبخطئهم في حقه",
+         t:"الاعتراف بالخطأ بعد سنوات من الإنكار يدل على أن الضمير لا يموت — البذرة الطيبة تنبت ولو تأخرت." },
+    v: { q:"ما القيمة الأخلاقية في اعتراف الإخوة؟",
+         o:["شجاعة الاعتراف بالخطأ والإقرار به أمام من أسأت إليه","الكبر والعناد ولو دفعهما الخجل","إيجاد المبررات والتقليل من حجم الخطأ"],
+         r:"شجاعة الاعتراف بالخطأ والإقرار به أمام من أسأت إليه",
+         t:"الاعتراف بالخطأ شجاعة؛ والتبرير منه جُبن مغلّف بالاعتذار." },
+    r: { q:"ما حكم التوبة والرجوع عن المظالم؟",
+         o:["واجبة وتستلزم الاعتراف والندم والعزم على عدم العود","كافٍ أن تتوب في قلبك دون اعتراف لأحد","غير مطلوبة إذا مضى على الخطأ زمن طويل"],
+         r:"واجبة وتستلزم الاعتراف والندم والعزم على عدم العود",
+         t:"توبة المظالم تستلزم رد الحق لأصحابه أو طلب العفو منهم — التوبة من حق الآدمي لا تكتمل بدون ذلك." }
+  },
+  {
+    s: "عفو الكريم", icon: "✨", num:"92",
+    a: "﴿قَالَ لَا تَثۡرِيبَ عَلَيۡكُمُ ٱلۡيَوۡمَۖ يَغۡفِرُ ٱللَّهُ لَكُمۡۖ وَهُوَ أَرۡحَمُ ٱلرَّٰحِمِينَ﴾",
+    c: { q:"كيف كان عفو يوسف ﷺ عن إخوته؟",
+         o:["عفو شامل تام بلا لوم ولا توبيخ مع الدعاء لهم بالمغفرة","عفو مشروط باعتذار رسمي وتعويض","عفو جزئي مع احتفاظ يوسف بحق المطالبة لاحقاً"],
+         r:"عفو شامل تام بلا لوم ولا توبيخ مع الدعاء لهم بالمغفرة",
+         t:"«لا تثريب» تعني: لا لوم ولا عتاب ولا استذكار للذنب — هذا العفو الحق الذي شبّه به النبي ﷺ عفوه عن أهل مكة." },
+    v: { q:"ما القيمة العظيمة في عفو يوسف ﷺ؟",
+         o:["العفو عند المقدرة ذروة الأخلاق وعلامة سعة الصدر","الضعف وعجز الإنسان عن الانتقام","الحرص على وحدة الأسرة بأي ثمن"],
+         r:"العفو عند المقدرة ذروة الأخلاق وعلامة سعة الصدر",
+         t:"«وَلَمَن صَبَرَ وَغَفَرَ إِنَّ ذَٰلِكَ لَمِنۡ عَزۡمِ ٱلۡأُمُورِ» — العفو عزم وقوة لا ضعف." },
+    r: { q:"ما حكم العفو والصفح عن المسيء؟",
+         o:["مستحب ومندوب إليه شرعاً وهو من أعلى مقامات الأخلاق","واجب في كل قضية ولو كانت جنائية","محرم لأن فيه ضياع للحقوق"],
+         r:"مستحب ومندوب إليه شرعاً وهو من أعلى مقامات الأخلاق",
+         t:"العفو مستحب لكنه لا يُلغي الحق — الولي أن يعفو عن حقه لا عن حق غيره." }
+  },
+  {
+    s: "الحمد والخاتمة", icon: "🌅", num:"101",
+    a: "﴿رَبِّ قَدۡ ءَاتَيۡتَنِي مِنَ ٱلۡمُلۡكِ وَعَلَّمۡتَنِي مِن تَأۡوِيلِ ٱلۡأَحَادِيثِۚ فَاطِرَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ أَنتَ وَلِيِّۦ فِي ٱلدُّنۡيَا وَٱلۡأٓخِرَةِۖ تَوَفَّنِي مُسۡلِمٗا وَأَلۡحِقۡنِي بِٱلصَّٰلِحِينَ﴾",
+    c: { q:"بماذا دعا يوسف ﷺ ربه في قمة النعمة والتمكين؟",
+         o:["بالثبات على الإسلام والوفاة عليه والإلحاق بالصالحين","بزيادة الملك والجاه ومد العمر","بالنصر على أعدائه ونشر سلطانه"],
+         r:"بالثبات على الإسلام والوفاة عليه والإلحاق بالصالحين",
+         t:"في أوج المجد طلب يوسف ﷺ حسن الخاتمة — الجائزة الكبرى ليست الملك بل «توفَّني مسلماً»." },
+    v: { q:"ما القيمة الإيمانية في دعاء يوسف ﷺ؟",
+         o:["نسبة الفضل كله لله والتواضع أمامه في عز التمكين","الاعتزاز بالقدرات الشخصية والشعور بالاستحقاق","نسيان الماضي الأليم والتعلق بحلاوة الحاضر"],
+         r:"نسبة الفضل كله لله والتواضع أمامه في عز التمكين",
+         t:"خير الناس من يزيده التمكين تواضعاً لله، كما أزاده اليوسف ﷺ حين قال: «أنتَ وليّي» لا أنا الملك." },
+    r: { q:"ما حكم شكر النعمة بالقول والعمل؟",
+         o:["واجب شرعاً وبه تدوم النعم وتزيد","مستحب لكن تركه لا يُؤثر على النعم","كافٍ أن يشعر الإنسان بالامتنان في قلبه فقط"],
+         r:"واجب شرعاً وبه تدوم النعم وتزيد",
+         t:"«لَئِن شَكَرۡتُمۡ لَأَزِيدَنَّكُمۡ» — الشكر سبب الزيادة بنص قرآني صريح." }
+  }
+];
+
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let lvl = 0, score = 0, errors = 0, done = {c:false, v:false, r:false}, currentType = null;
+
+/* ════════════════════════════════
+   BUILD JOURNEY BAR
+════════════════════════════════ */
+function buildJourneyBar() {
+  const bar = document.getElementById('journey-bar');
+  bar.innerHTML = '';
+  levels.forEach((l,i) => {
+    const s = document.createElement('div');
+    s.className = 'journey-step' + (i < lvl ? ' done' : i === lvl ? ' active' : '');
+    s.title = l.s;
+    bar.appendChild(s);
+  });
+  const lbl = document.createElement('span');
+  lbl.className = 'journey-label';
+  lbl.textContent = levels[lvl].s;
+  bar.appendChild(lbl);
+}
+
+/* ════════════════════════════════
+   LOAD LEVEL
+════════════════════════════════ */
+function loadLevel() {
+  done = {c:false, v:false, r:false};
+  const L = levels[lvl];
+
+  document.getElementById('stage-num').textContent = `المحطة ${lvl+1} من ${levels.length}`;
+  document.getElementById('stage-name-top').textContent = L.s;
+  document.getElementById('ayah-tag').textContent = 'الآية ' + L.num;
+  document.getElementById('ayah-text').innerHTML = L.a;
+
+  buildJourneyBar();
+  updateDots();
+
+  ['c','v','r'].forEach(t => {
+    const b = document.getElementById('btn-'+t);
+    b.disabled = false;
+    b.style.opacity = '';
+  });
+  document.getElementById('next-btn').classList.remove('show');
+
+  // animate
+  const gz = document.getElementById('game-zone');
+  gz.style.animation = 'none';
+  gz.offsetHeight;
+  gz.style.animation = 'slideUp .45s ease';
+}
+
+function updateDots() {
+  ['c','v','r'].forEach(t => {
+    document.getElementById('dot-'+t).classList.toggle('done', done[t]);
+  });
+}
+
+/* ════════════════════════════════
+   OPEN QUIZ
+════════════════════════════════ */
+function openQuiz(type) {
+  currentType = type;
+  const L = levels[lvl];
+  const task = L[type];
+
+  const badgeClass  = {c:'badge-content', v:'badge-value', r:'badge-rule'}[type];
+  const badgeLabel  = {c:'💡 المضمون', v:'💎 القيمة', r:'⚖️ الحكم'}[type];
+
+  document.getElementById('modal-badge').className = 'modal-type-badge ' + badgeClass;
+  document.getElementById('modal-badge').textContent = badgeLabel;
+  document.getElementById('modal-q').textContent = task.q;
+
+  // shuffle options
+  const opts = [...task.o].sort(() => Math.random() - .5);
+  const letters = ['أ','ب','ج'];
+  let html = '';
+  opts.forEach((o,i) => {
+    html += `<button class="opt-btn" onclick="checkAnswer(this,'${escape(o)}','${escape(task.r)}')">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`;
+  });
+  document.getElementById('modal-opts').innerHTML = html;
+
+  // reset tadabbur
+  const tc = document.getElementById('tadabbur-card');
+  tc.className = 'tadabbur-card';
+  document.getElementById('modal-close').classList.remove('show');
+
+  document.getElementById('overlay').classList.add('active');
+}
+
+/* ════════════════════════════════
+   CHECK ANSWER
+════════════════════════════════ */
+function checkAnswer(btn, chosen, correct) {
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  if (unescape(chosen) === unescape(correct)) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('score').textContent = score;
+    done[currentType] = true;
+    updateDots();
+    playBeep(true);
+    showTadabbur();
+
+    // disable door button
+    document.getElementById('btn-'+currentType).disabled = true;
+
+    // check if all 3 done
+    if (done.c && done.v && done.r) {
+      fireConfetti();
+      setTimeout(() => {
+        document.getElementById('next-btn').classList.add('show');
+      }, 500);
+    }
+  } else {
+    btn.classList.add('wrong');
+    errors++;
+    document.getElementById('errors').textContent = errors;
+    playBeep(false);
+    // re-enable after 1.5s
+    setTimeout(() => {
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('wrong','correct');
+      });
+    }, 1200);
+    return;
+  }
+}
+
+function showTadabbur() {
+  const L = levels[lvl];
+  const task = L[currentType];
+  const tcClass = {c:'tc-content', v:'tc-value', r:'tc-rule'}[currentType];
+  const tcIcon  = {c:'📖 للتأمل', v:'💎 القيمة', r:'⚖️ الحكم'}[currentType];
+
+  const tc = document.getElementById('tadabbur-card');
+  tc.className = 'tadabbur-card show ' + tcClass;
+  document.getElementById('tc-label').textContent = tcIcon;
+  document.getElementById('tc-text').textContent = task.t;
+  document.getElementById('modal-close').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('active');
+}
+
+/* ════════════════════════════════
+   NEXT LEVEL
+════════════════════════════════ */
+function nextLevel() {
+  lvl++;
+  if (lvl < levels.length) {
+    loadLevel();
+  } else {
+    showFinal();
+  }
+}
+
+/* ════════════════════════════════
+   FINAL
+════════════════════════════════ */
+function showFinal() {
+  document.getElementById('game-zone').style.display = 'none';
+  document.getElementById('final').style.display = 'block';
+
+  buildJourneyBar();
+  document.querySelectorAll('.journey-step').forEach(s => s.classList.add('done'));
+
+  const total = levels.length * 3;
+  const pct = Math.round(score / total * 100);
+  let stars='', msg='';
+  if (pct===100) { stars='⭐⭐⭐'; msg='«أحسنتَ إحساناً — فَإِنَّ ٱللَّهَ لَا يُضِيعُ أَجۡرَ ٱلۡمُحۡسِنِينَ»'; }
+  else if (pct>=70) { stars='⭐⭐'; msg='تدبّر جيد! مراجعة بسيطة للمحطات الفائتة وستبلغ التمام.'; }
+  else { stars='⭐'; msg='بداية طيبة — كرّر الرحلة وستجد الفرق في فهمك للسورة.'; }
+
+  document.getElementById('final').innerHTML = `
+    <div class="final-gem">✦</div>
+    <div class="final-title">أحسنتَ التدبّر!</div>
+    <div class="final-ayah-box">
+      <div class="final-ayah-text">﴿لَقَدۡ كَانَ فِي قَصَصِهِمۡ عِبۡرَةٞ لِّأُوْلِي ٱلۡأَلۡبَٰبِ﴾</div>
+      <div class="final-ayah-ref">سورة يوسف – الآية 111</div>
+    </div>
+    <div class="final-score-wrap">
+      <div class="final-score-num">${score} <span>/ ${total}</span></div>
+    </div>
+    <div class="final-stars">${stars}</div>
+    <div class="final-msg">${msg}</div>
+    <button class="restart-btn" onclick="location.reload()">أعِد الرحلة 🔄</button>
+    <div style="margin-top:18px; display:flex; justify-content:center; gap:20px; font-size:.88rem; opacity:.7;">
+      <span>✅ إجابات صحيحة: <strong>${score}</strong></span>
+      <span>❌ أخطاء: <strong>${errors}</strong></span>
+    </div>
+    <div class="signature">مع تحيات الأستاذة سعاد الأخريسي <span class="heart">❤️</span></div>
+  `;
+
+  fireConfetti(true);
+}
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+function fireConfetti(big=false) {
+  const count = big ? 200 : 60;
+  confetti({ particleCount: count, spread: big?80:55,
+    colors:['#c8922a','#e8b84b','#f5d98a','#1a5c5c','#2b1d0e'],
+    origin:{y:.55} });
+}
+
+function playBeep(ok) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ok) {
+      // 🎉 نغمة احتفالية: سلّم موسيقي صاعد مع reverb خفيف
+      const notes = [523, 659, 784, 1047]; // دو ري مي دو عالي
+      notes.forEach((freq, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.11;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(i === 3 ? 0.22 : 0.15, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 3 ? 0.5 : 0.18));
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.55);
+      });
+      // رنّة ختامية مزدوجة
+      setTimeout(() => {
+        [784, 1047].forEach((freq, i) => {
+          const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+          o2.type = 'sine'; o2.frequency.value = freq;
+          g2.gain.setValueAtTime(0.12, ctx.currentTime);
+          g2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+          o2.connect(g2); g2.connect(ctx.destination);
+          o2.start(); o2.stop(ctx.currentTime + 0.4);
+        });
+      }, 480);
+    } else {
+      // نغمة خاطئة: هبوط لطيف
+      [330, 277].forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.15;
+        g.gain.setValueAtTime(0.1, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.3);
+      });
+    }
+  } catch(e){}
+}
+
+// start
+loadLevel();
+</script>
+</body>
+</html>
